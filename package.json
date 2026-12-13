@@ -1,0 +1,26 @@
+{
+  "name": "dhruvs-ai",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Dhruvs_AI - full-stack AI chatbot with MongoDB authentication and chat history",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "@google/genai": "^3.9.0",
+    "bcryptjs": "^2.4.3",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "express-async-errors": "^3.1.1",
+    "express-rate-limit": "^7.5.0",
+    "helmet": "^8.0.0",
+    "jsonwebtoken": "^9.0.2",
+    "mongoose": "^8.9.5",
+    "openai": "^4.77.0"
+  }
+}

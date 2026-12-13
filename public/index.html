@@ -1,0 +1,371 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090b14">
+  <title>Dhruvs_AI — Your intelligent AI assistant</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <div class="app-shell">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+
+      <a class="brand" href="#" aria-label="Dhruvs AI home">
+        <span class="brand-mark">✳</span>
+        <span>Dhruvs_<b>AI</b></span>
+      </a>
+
+      <button class="new-chat" id="newChat">
+        <span>＋</span> New chat
+      </button>
+
+      <div class="side-label">YOUR WORKSPACE</div>
+
+      <nav class="side-nav">
+
+        <button class="nav-item active" id="chatNav">
+          <span>▤</span> Chat
+        </button>
+
+        <button class="nav-item" id="imageNav">
+          <span>▧</span> Image Generator
+        </button>
+
+        <button class="nav-item" id="exploreBtn">
+          <span>✧</span> Explore AI
+        </button>
+
+      </nav>
+
+      <div class="side-label recent-label">RECENT CONVERSATIONS</div>
+
+      <div class="history" id="history">
+        <p class="history-empty">Your conversations will appear here.</p>
+      </div>
+
+      <div class="sidebar-bottom">
+
+        <button class="nav-item" id="themeToggle">
+          <span>◐</span> Switch appearance
+        </button>
+
+        <div class="profile">
+          <div class="avatar">D</div>
+
+          <div class="profile-copy">
+            <strong id="profileName">Guest</strong>
+            <small id="profileEmail">Sign in to save chats</small>
+          </div>
+
+          <button class="profile-menu" id="logoutBtn" title="Log out" aria-label="Log out">
+            ↪
+          </button>
+        </div>
+
+      </div>
+    </aside>
+
+    <!-- MAIN PANEL -->
+    <main class="main-panel">
+
+      <header class="topbar">
+
+        <button class="mobile-menu" id="mobileMenu" aria-label="Open menu">
+          ☰
+        </button>
+
+        <div class="model-label">
+          <span class="online-dot"></span>
+          Dhruvs_AI
+          <span class="version">PREVIEW</span>
+        </div>
+
+        <button class="top-action" id="clearChat">
+          Clear chat
+        </button>
+
+      </header>
+
+      <!-- CHAT SECTION -->
+      <section class="chat-scroll" id="chatScroll">
+
+        <div class="welcome" id="welcome">
+
+          <div class="hero-icon">✧</div>
+
+          <div class="eyebrow">YOUR PERSONAL AI ASSISTANT</div>
+
+          <h1>
+            Hey Dhruv, what’s<br>
+            <span>on your mind?</span>
+          </h1>
+
+          <p class="welcome-copy">
+            Ideas, code, learning, or just a question.<br>
+            Let’s make something amazing together.
+          </p>
+
+          <div class="suggestions">
+
+            <button class="suggestion" data-prompt="Help me learn HTML and CSS step by step.">
+              <span class="suggestion-icon purple">⌘</span>
+              <span>
+                <b>Learn to code</b>
+                <small>Build skills one step at a time</small>
+              </span>
+              <i>↗</i>
+            </button>
+
+            <button class="suggestion" data-prompt="Give me three creative website ideas for a beginner.">
+              <span class="suggestion-icon blue">✧</span>
+              <span>
+                <b>Brainstorm ideas</b>
+                <small>Turn a thought into a plan</small>
+              </span>
+              <i>↗</i>
+            </button>
+
+            <button class="suggestion" data-prompt="Explain artificial intelligence in simple words.">
+              <span class="suggestion-icon pink">◈</span>
+              <span>
+                <b>Understand AI</b>
+                <small>Make complex topics simple</small>
+              </span>
+              <i>↗</i>
+            </button>
+
+            <button class="suggestion" data-prompt="Help me create a professional portfolio website.">
+              <span class="suggestion-icon green">⌘</span>
+              <span>
+                <b>Create a website</b>
+                <small>Go from idea to launch</small>
+              </span>
+              <i>↗</i>
+            </button>
+
+          </div>
+        </div>
+
+        <div class="messages" id="messages" aria-live="polite"></div>
+
+      </section>
+
+      <!-- IMAGE GENERATOR SECTION -->
+      <section class="image-generator" id="imageGenerator" hidden>
+
+        <div class="image-hero">
+          <div class="hero-icon">✧</div>
+
+          <div class="eyebrow">CREATE WITH ARTIFICIAL INTELLIGENCE</div>
+
+          <h1>
+            Imagine it.<br>
+            <span>Generate it.</span>
+          </h1>
+
+          <p>
+            Turn your imagination into beautiful AI-generated images.
+          </p>
+        </div>
+
+        <div class="image-generator-card">
+
+          <label for="imagePrompt">Describe the image you want</label>
+
+          <textarea
+            id="imagePrompt"
+            rows="4"
+            maxlength="1500"
+            placeholder="Example: A futuristic city at night, neon lights, cinematic photography, ultra realistic..."
+          ></textarea>
+
+          <div class="image-options">
+            <div>
+              <label for="imageStyle">Image Style</label>
+
+              <select id="imageStyle">
+                <option value="realistic">Photorealistic</option>
+                <option value="digital-art">Digital Art</option>
+                <option value="3d">3D Render</option>
+                <option value="anime">Anime</option>
+                <option value="painting">Painting</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="imageRatio">Aspect Ratio</label>
+
+              <select id="imageRatio">
+                <option value="1:1">Square (1:1)</option>
+                <option value="16:9">Landscape (16:9)</option>
+                <option value="9:16">Portrait (9:16)</option>
+              </select>
+            </div>
+          </div>
+
+          <button type="button" id="generateImageBtn" class="generate-image-btn">
+            <span>✧</span> Generate Image
+          </button>
+
+          <p class="image-status" id="imageStatus" aria-live="polite"></p>
+
+        </div>
+
+        <div class="generated-image-card" id="generatedImageCard" hidden>
+
+          <div class="generated-image-heading">
+            <h3>Your Generated Image</h3>
+          </div>
+
+          <img id="generatedImage" alt="AI generated image">
+
+          <a
+            id="downloadImageBtn"
+            class="download-image-btn"
+            href="#"
+            download="Dhruvs_AI_Image.png"
+          >
+            ↓ Download Image
+          </a>
+
+        </div>
+
+      </section>
+
+      <!-- CHAT COMPOSER -->
+      <footer class="composer-wrap" id="composerWrap">
+
+        <form class="composer" id="chatForm">
+
+          <textarea
+            id="userInput"
+            rows="1"
+            placeholder="Message Dhruvs_AI..."
+            aria-label="Message Dhruvs AI"
+          ></textarea>
+
+          <div class="composer-bottom">
+
+            <span class="composer-note">
+              <span class="sparkle">✧</span>
+              Powered by Dhruvs_AI
+            </span>
+
+            <button class="send-button" type="submit" aria-label="Send message">
+              ↑
+            </button>
+
+          </div>
+        </form>
+
+        <p class="disclaimer">
+          Dhruvs_AI can make mistakes. Check important information.
+        </p>
+
+      </footer>
+
+    </main>
+  </div>
+
+  <!-- AUTHENTICATION -->
+  <section
+    class="auth-overlay"
+    id="authOverlay"
+    aria-modal="true"
+    role="dialog"
+    aria-labelledby="authTitle"
+  >
+
+    <div class="auth-card">
+
+      <div class="auth-brand">
+        <span class="brand-mark">✳</span>
+        Dhruvs_<b>AI</b>
+      </div>
+
+      <p class="auth-kicker">YOUR PERSONAL AI WORKSPACE</p>
+
+      <h2 id="authTitle">Welcome back</h2>
+
+      <p class="auth-subtitle" id="authSubtitle">
+        Log in to continue your conversations.
+      </p>
+
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="loginTab" type="button">
+          Log in
+        </button>
+
+        <button class="auth-tab" id="registerTab" type="button">
+          Create account
+        </button>
+      </div>
+
+      <form id="authForm" class="auth-form">
+
+        <label id="nameField" hidden>
+          Full name
+          <input
+            id="authName"
+            type="text"
+            autocomplete="name"
+            maxlength="60"
+            placeholder="Your name"
+          >
+        </label>
+
+        <label>
+          Email address
+          <input
+            id="authEmail"
+            type="email"
+            autocomplete="email"
+            required
+            placeholder="you@example.com"
+          >
+        </label>
+
+        <label>
+          Password
+          <input
+            id="authPassword"
+            type="password"
+            autocomplete="current-password"
+            minlength="8"
+            required
+            placeholder="At least 8 characters"
+          >
+        </label>
+
+        <p class="auth-error" id="authError" role="alert"></p>
+
+        <button class="auth-submit" id="authSubmit" type="submit">
+          Log in to Dhruvs_AI <span>→</span>
+        </button>
+
+      </form>
+
+      <p class="auth-footnote">
+        Your chats are private to your account.
+      </p>
+
+    </div>
+  </section>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast" role="status"></div>
+
+  <script src="script.js"></script>
+
+</body>
+</html>
