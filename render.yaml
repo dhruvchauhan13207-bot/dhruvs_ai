@@ -9,10 +9,14 @@ services:
     envVars:
       - key: NODE_ENV
         value: production
-      - key: OPENAI_API_KEY
+      - key: GEMINI_API_KEY
         sync: false
-      - key: OPENAI_MODEL
-        value: gpt-6.2-astra
+      - key: GEMINI_MODEL
+        value: gemini-3.5-flash-lite
+      - key: CLOUDFLARE_ACCOUNT_ID
+        sync: false
+      - key: CLOUDFLARE_API_TOKEN
+        sync: false
       - key: MONGODB_URI
         sync: false
       - key: JWT_SECRET

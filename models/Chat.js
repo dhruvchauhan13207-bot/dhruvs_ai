@@ -3,6 +3,7 @@ const mongoose = require('mongoose');
 const messageSchema = new mongoose.Schema({
   role: { type: String, enum: ['user', 'assistant'], required: true },
   text: { type: String, required: true, maxlength: 30000 },
+  imageUrl: { type: String },
   createdAt: { type: Date, default: Date.now }
 }, { _id: false });
 

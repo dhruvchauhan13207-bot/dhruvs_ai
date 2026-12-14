@@ -21,10 +21,6 @@ if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) {
 // Security
 app.use(helmet({ contentSecurityPolicy: false }));
 
-// Request limits
-app.use(express.json({ limit: '30kb' }));
-app.use(express.urlencoded({ extended: false, limit: '10kb' }));
-
 // Rate limits
 app.use('/api/auth', rateLimit({
   windowMs: 15 * 60 * 1000,
@@ -47,10 +43,16 @@ app.use('/api/images', rateLimit({
   legacyHeaders: false
 }));
 
+// Allow image payloads on /api/chat while keeping strict 30kb JSON limit elsewhere
+app.use('/api/chat', express.json({ limit: '8mb' }), require('./routes/ai'));
+
+// Request limits for all other routes
+app.use(express.json({ limit: '30kb' }));
+app.use(express.urlencoded({ extended: false, limit: '10kb' }));
+
 // API Routes
 app.use('/api/auth', require('./routes/auth'));
 app.use('/api/chats', require('./routes/chats'));
-app.use('/api/chat', require('./routes/ai'));
 app.use('/api/images', require('./routes/images'));
 
 // Health Check
@@ -70,6 +72,12 @@ app.get('*', (_req, res) => {
 
 // Error Handler
 app.use((err, _req, res, _next) => {
+  if (err?.type === 'entity.too.large' || err?.status === 413) {
+    return res.status(413).json({
+      error: 'Uploaded image or message is too large. Please use an image under 5 MB.'
+    });
+  }
+
   console.error('Server error:', err.message);
   res.status(500).json({
     error: 'Something went wrong on the server.'

@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -20,12 +19,24 @@
     <!-- SIDEBAR -->
     <aside class="sidebar" id="sidebar">
 
-      <a class="brand" href="#" aria-label="Dhruvs AI home">
-        <span class="brand-mark">✳</span>
-        <span>Dhruvs_<b>AI</b></span>
-      </a>
+      <div class="sidebar-head">
+        <a class="brand" href="#" aria-label="Dhruvs AI home">
+          <span class="brand-mark">✳</span>
+          <span>Dhruvs_<b>AI</b></span>
+        </a>
 
-      <button class="new-chat" id="newChat">
+        <button
+          class="sidebar-collapse-btn"
+          id="collapseSidebar"
+          type="button"
+          title="Collapse sidebar"
+          aria-label="Collapse sidebar"
+        >
+          «
+        </button>
+      </div>
+
+      <button class="new-chat" id="newChat" type="button">
         <span>＋</span> New chat
       </button>
 
@@ -33,15 +44,11 @@
 
       <nav class="side-nav">
 
-        <button class="nav-item active" id="chatNav">
+        <button class="nav-item active" id="chatNav" type="button">
           <span>▤</span> Chat
         </button>
 
-        <button class="nav-item" id="imageNav">
-          <span>▧</span> Image Generator
-        </button>
-
-        <button class="nav-item" id="exploreBtn">
+        <button class="nav-item" id="exploreBtn" type="button">
           <span>✧</span> Explore AI
         </button>
 
@@ -55,19 +62,19 @@
 
       <div class="sidebar-bottom">
 
-        <button class="nav-item" id="themeToggle">
+        <button class="nav-item" id="themeToggle" type="button">
           <span>◐</span> Switch appearance
         </button>
 
         <div class="profile">
-          <div class="avatar">D</div>
+          <div class="avatar" id="profileAvatar">D</div>
 
           <div class="profile-copy">
             <strong id="profileName">Guest</strong>
             <small id="profileEmail">Sign in to save chats</small>
           </div>
 
-          <button class="profile-menu" id="logoutBtn" title="Log out" aria-label="Log out">
+          <button class="profile-menu" id="logoutBtn" type="button" title="Log out" aria-label="Log out">
             ↪
           </button>
         </div>
@@ -75,22 +82,107 @@
       </div>
     </aside>
 
+    <!-- MOBILE SIDEBAR BACKDROP -->
+    <div class="mobile-backdrop" id="mobileBackdrop" aria-hidden="true"></div>
+
     <!-- MAIN PANEL -->
     <main class="main-panel">
 
       <header class="topbar">
 
-        <button class="mobile-menu" id="mobileMenu" aria-label="Open menu">
-          ☰
-        </button>
+        <div class="topbar-left">
+          <button class="mobile-menu" id="mobileMenu" type="button" aria-label="Open menu" aria-controls="sidebar" aria-expanded="false">
+            ☰
+          </button>
 
-        <div class="model-label">
-          <span class="online-dot"></span>
-          Dhruvs_AI
-          <span class="version">PREVIEW</span>
+          <button
+            class="open-sidebar-btn"
+            id="openSidebar"
+            type="button"
+            title="Expand sidebar"
+            aria-label="Expand sidebar"
+            aria-controls="sidebar"
+            aria-expanded="false"
+          >
+            ☰
+          </button>
+
+          <div class="model-picker-wrap">
+            <button
+              class="model-label model-picker"
+              id="modelPicker"
+              type="button"
+              aria-haspopup="true"
+              aria-expanded="false"
+            >
+              <span class="online-dot"></span>
+              <span id="modelPickerLabel">Dhruvs_AI</span>
+              <span class="version">GEMINI</span>
+              <span class="caret" aria-hidden="true">▾</span>
+            </button>
+
+            <div class="model-menu" id="modelMenu" role="menu" hidden>
+              <div class="menu-section-label">AI Modes</div>
+
+              <button class="mode-option active" type="button" data-mode="default" role="menuitem">
+                <span class="mode-icon">✧</span>
+                <span class="mode-copy">
+                  <strong>Dhruvs_AI</strong>
+                  <small>Fast, balanced everyday assistant</small>
+                </span>
+                <span class="mode-check" aria-hidden="true">✓</span>
+              </button>
+
+              <button class="mode-option" type="button" data-mode="coding" role="menuitem">
+                <span class="mode-icon">⌘</span>
+                <span class="mode-copy">
+                  <strong>Coding mode</strong>
+                  <small>Step-by-step code &amp; debugging help</small>
+                </span>
+                <span class="mode-check" aria-hidden="true">✓</span>
+              </button>
+
+              <button class="mode-option" type="button" data-mode="learning" role="menuitem">
+                <span class="mode-icon">◈</span>
+                <span class="mode-copy">
+                  <strong>Learning mode</strong>
+                  <small>Clear explanations with simple examples</small>
+                </span>
+                <span class="mode-check" aria-hidden="true">✓</span>
+              </button>
+
+              <button class="mode-option" type="button" data-mode="writing" role="menuitem">
+                <span class="mode-icon">✎</span>
+                <span class="mode-copy">
+                  <strong>Writing mode</strong>
+                  <small>Polished drafts, emails &amp; summaries</small>
+                </span>
+                <span class="mode-check" aria-hidden="true">✓</span>
+              </button>
+
+              <div class="menu-divider"></div>
+              <div class="menu-section-label">Quick Tools</div>
+
+              <button class="mode-tool" type="button" id="menuCreateImage" role="menuitem">
+                <span class="mode-icon">✦</span>
+                <span class="mode-copy">
+                  <strong>Generate Image</strong>
+                  <small>Create AI images directly in chat</small>
+                </span>
+              </button>
+
+              <button class="mode-tool" type="button" id="menuUploadImage" role="menuitem">
+                <span class="mode-icon">🖼</span>
+                <span class="mode-copy">
+                  <strong>Upload &amp; Analyze Image</strong>
+                  <small>Ask questions about any picture</small>
+                </span>
+              </button>
+            </div>
+          </div>
         </div>
 
-        <button class="top-action" id="clearChat">
+        <button class="top-action" id="clearChat" type="button">
           Clear chat
         </button>
 
@@ -111,13 +203,13 @@
           </h1>
 
           <p class="welcome-copy">
-            Ideas, code, learning, or just a question.<br>
+            Ideas, code, learning, image uploads, or AI artwork.<br>
             Let’s make something amazing together.
           </p>
 
           <div class="suggestions">
 
-            <button class="suggestion" data-prompt="Help me learn HTML and CSS step by step.">
+            <button class="suggestion" type="button" data-mode="coding" data-prompt="Help me learn HTML and CSS step by step.">
               <span class="suggestion-icon purple">⌘</span>
               <span>
                 <b>Learn to code</b>
@@ -126,7 +218,7 @@
               <i>↗</i>
             </button>
 
-            <button class="suggestion" data-prompt="Give me three creative website ideas for a beginner.">
+            <button class="suggestion" type="button" data-mode="default" data-prompt="Give me three creative website ideas for a beginner.">
               <span class="suggestion-icon blue">✧</span>
               <span>
                 <b>Brainstorm ideas</b>
@@ -135,7 +227,7 @@
               <i>↗</i>
             </button>
 
-            <button class="suggestion" data-prompt="Explain artificial intelligence in simple words.">
+            <button class="suggestion" type="button" data-mode="learning" data-prompt="Explain artificial intelligence in simple words.">
               <span class="suggestion-icon pink">◈</span>
               <span>
                 <b>Understand AI</b>
@@ -144,7 +236,7 @@
               <i>↗</i>
             </button>
 
-            <button class="suggestion" data-prompt="Help me create a professional portfolio website.">
+            <button class="suggestion" type="button" data-mode="coding" data-prompt="Help me create a professional portfolio website.">
               <span class="suggestion-icon green">⌘</span>
               <span>
                 <b>Create a website</b>
@@ -160,108 +252,114 @@
 
       </section>
 
-      <!-- IMAGE GENERATOR SECTION -->
-      <section class="image-generator" id="imageGenerator" hidden>
-
-        <div class="image-hero">
-          <div class="hero-icon">✧</div>
-
-          <div class="eyebrow">CREATE WITH ARTIFICIAL INTELLIGENCE</div>
-
-          <h1>
-            Imagine it.<br>
-            <span>Generate it.</span>
-          </h1>
-
-          <p>
-            Turn your imagination into beautiful AI-generated images.
-          </p>
-        </div>
-
-        <div class="image-generator-card">
-
-          <label for="imagePrompt">Describe the image you want</label>
-
-          <textarea
-            id="imagePrompt"
-            rows="4"
-            maxlength="1500"
-            placeholder="Example: A futuristic city at night, neon lights, cinematic photography, ultra realistic..."
-          ></textarea>
-
-          <div class="image-options">
-            <div>
-              <label for="imageStyle">Image Style</label>
-
-              <select id="imageStyle">
-                <option value="realistic">Photorealistic</option>
-                <option value="digital-art">Digital Art</option>
-                <option value="3d">3D Render</option>
-                <option value="anime">Anime</option>
-                <option value="painting">Painting</option>
-              </select>
-            </div>
-
-            <div>
-              <label for="imageRatio">Aspect Ratio</label>
-
-              <select id="imageRatio">
-                <option value="1:1">Square (1:1)</option>
-                <option value="16:9">Landscape (16:9)</option>
-                <option value="9:16">Portrait (9:16)</option>
-              </select>
-            </div>
-          </div>
-
-          <button type="button" id="generateImageBtn" class="generate-image-btn">
-            <span>✧</span> Generate Image
-          </button>
-
-          <p class="image-status" id="imageStatus" aria-live="polite"></p>
-
-        </div>
-
-        <div class="generated-image-card" id="generatedImageCard" hidden>
-
-          <div class="generated-image-heading">
-            <h3>Your Generated Image</h3>
-          </div>
-
-          <img id="generatedImage" alt="AI generated image">
-
-          <a
-            id="downloadImageBtn"
-            class="download-image-btn"
-            href="#"
-            download="Dhruvs_AI_Image.png"
-          >
-            ↓ Download Image
-          </a>
-
-        </div>
-
-      </section>
-
       <!-- CHAT COMPOSER -->
       <footer class="composer-wrap" id="composerWrap">
 
         <form class="composer" id="chatForm">
 
-          <textarea
-            id="userInput"
-            rows="1"
-            placeholder="Message Dhruvs_AI..."
-            aria-label="Message Dhruvs AI"
-          ></textarea>
+          <!-- Attachment Preview -->
+          <div class="attachment-preview" id="attachmentPreview" hidden>
+            <img id="attachmentThumb" alt="Selected image preview">
+            <span class="attachment-name" id="attachmentName"></span>
+            <button
+              type="button"
+              class="remove-attachment"
+              id="removeAttachment"
+              title="Remove image"
+              aria-label="Remove attached image"
+            >
+              ×
+            </button>
+          </div>
 
-          <div class="composer-bottom">
+          <!-- In-Chat Image Generation Options Bar -->
+          <div class="image-mode-bar" id="imageModeBar" hidden>
+            <span class="image-mode-pill">✦ Image mode</span>
 
-            <span class="composer-note">
-              <span class="sparkle">✧</span>
-              Powered by Dhruvs_AI
-            </span>
+            <select id="chatImageStyle" aria-label="Image style">
+              <option value="realistic">Photorealistic</option>
+              <option value="digital-art">Digital Art</option>
+              <option value="3d">3D Render</option>
+              <option value="anime">Anime</option>
+              <option value="painting">Painting</option>
+            </select>
 
-            <button class="send-button" type="submit" aria-label="Send message">
+            <select id="chatImageRatio" aria-label="Aspect ratio">
+              <option value="1:1">1:1 Square</option>
+              <option value="16:9">16:9 Wide</option>
+              <option value="9:16">9:16 Portrait</option>
+            </select>
+
+            <button
+              type="button"
+              class="cancel-image-mode"
+              id="cancelImageMode"
+              title="Exit image generation mode"
+              aria-label="Exit image generation mode"
+            >
+              ×
+            </button>
+          </div>
+
+          <input
+            type="file"
+            id="imageFileInput"
+            accept="image/png,image/jpeg,image/webp,image/gif"
+            hidden
+          >
+
+          <div class="composer-row">
+
+            <div class="plus-wrap">
+              <button
+                type="button"
+                class="plus-button"
+                id="plusButton"
+                title="Tools &amp; attachments"
+                aria-label="Tools and attachments"
+                aria-haspopup="true"
+                aria-expanded="false"
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+                  <path d="M12 5v14M5 12h14"/>
+                </svg>
+              </button>
+
+              <div class="plus-menu" id="plusMenu" role="menu" hidden>
+                <button class="plus-menu-item" type="button" id="uploadImageButton" role="menuitem">
+                  <span class="plus-item-icon">🖼</span>
+                  <span>
+                    <strong>Upload image</strong>
+                    <small>Analyze a photo or screenshot</small>
+                  </span>
+                </button>
+
+                <button class="plus-menu-item" type="button" id="createImageButton" role="menuitem">
+                  <span class="plus-item-icon">✧</span>
+                  <span>
+                    <strong>Create image</strong>
+                    <small>Generate AI artwork in chat</small>
+                  </span>
+                </button>
+
+                <button class="plus-menu-item" type="button" id="exploreToolsButton" role="menuitem">
+                  <span class="plus-item-icon">◈</span>
+                  <span>
+                    <strong>Explore AI</strong>
+                    <small>Switch assistant modes</small>
+                  </span>
+                </button>
+              </div>
+            </div>
+
+            <textarea
+              id="userInput"
+              rows="1"
+              placeholder="Message Dhruvs_AI..."
+              aria-label="Message Dhruvs AI"
+            ></textarea>
+
+            <button class="send-button" id="sendButton" type="submit" aria-label="Send message">
               ↑
             </button>
 
@@ -277,6 +375,122 @@
     </main>
   </div>
 
+  <!-- EXPLORE AI MODAL -->
+  <section
+    class="explore-overlay"
+    id="exploreModal"
+    aria-modal="true"
+    role="dialog"
+    aria-labelledby="exploreModalTitle"
+    hidden
+  >
+    <div class="explore-card">
+      <div class="explore-head">
+        <div>
+          <p class="explore-kicker">DHRUVS_AI WORKSPACE</p>
+          <h2 id="exploreModalTitle">Explore AI Modes &amp; Tools</h2>
+        </div>
+        <button
+          type="button"
+          class="explore-close"
+          id="closeExploreModal"
+          title="Close Explore AI"
+          aria-label="Close Explore AI"
+        >
+          ×
+        </button>
+      </div>
+
+      <div class="explore-section">
+        <h3>Assistant Modes</h3>
+        <div class="explore-grid">
+          <button class="explore-tile active" type="button" data-explore-mode="default">
+            <span class="mode-icon">✧</span>
+            <span>
+              <strong>Dhruvs_AI</strong>
+              <small>Balanced everyday assistant powered by Gemini</small>
+            </span>
+          </button>
+
+          <button class="explore-tile" type="button" data-explore-mode="coding">
+            <span class="mode-icon">⌘</span>
+            <span>
+              <strong>Coding mode</strong>
+              <small>Step-by-step code, debugging &amp; examples</small>
+            </span>
+          </button>
+
+          <button class="explore-tile" type="button" data-explore-mode="learning">
+            <span class="mode-icon">◈</span>
+            <span>
+              <strong>Learning mode</strong>
+              <small>Simple explanations with clear analogies</small>
+            </span>
+          </button>
+
+          <button class="explore-tile" type="button" data-explore-mode="writing">
+            <span class="mode-icon">✎</span>
+            <span>
+              <strong>Writing mode</strong>
+              <small>Polished essays, emails &amp; summaries</small>
+            </span>
+          </button>
+        </div>
+      </div>
+
+      <div class="explore-section">
+        <h3>In-Chat Vision &amp; Image Tools</h3>
+        <div class="explore-grid">
+          <button class="explore-tile" type="button" id="exploreCreateImage">
+            <span class="mode-icon">✦</span>
+            <span>
+              <strong>Generate AI Image</strong>
+              <small>Create artwork &amp; illustrations inside chat</small>
+            </span>
+          </button>
+
+          <button class="explore-tile" type="button" id="exploreUploadImage">
+            <span class="mode-icon">🖼</span>
+            <span>
+              <strong>Upload &amp; Analyze Image</strong>
+              <small>Attach a photo or screenshot to ask questions</small>
+            </span>
+          </button>
+        </div>
+      </div>
+
+      <div class="explore-section">
+        <h3>Quick-Start Prompts</h3>
+        <div class="explore-prompts">
+          <button
+            class="explore-prompt-btn"
+            type="button"
+            data-explore-mode="coding"
+            data-explore-prompt="Build a clean responsive navbar using HTML and CSS."
+          >
+            ⌘ Responsive navbar in HTML &amp; CSS
+          </button>
+          <button
+            class="explore-prompt-btn"
+            type="button"
+            data-explore-mode="learning"
+            data-explore-prompt="Explain how JWT authentication works with a simple analogy."
+          >
+            ◈ How JWT authentication works
+          </button>
+          <button
+            class="explore-prompt-btn"
+            type="button"
+            data-explore-mode="writing"
+            data-explore-prompt="Write a concise, professional follow-up email after an interview."
+          >
+            ✎ Professional follow-up email
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- AUTHENTICATION -->
   <section
     class="auth-overlay"
@@ -284,6 +498,7 @@
     aria-modal="true"
     role="dialog"
     aria-labelledby="authTitle"
+    hidden
   >
 
     <div class="auth-card">
