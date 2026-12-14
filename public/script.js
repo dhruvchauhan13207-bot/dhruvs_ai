@@ -43,7 +43,6 @@
   let activeMessages = [];
 
   let authMode = "login";
-  let forgotStep = "request";
   let sending = false;
   let generatingImage = false;
   let currentMode = "default";
@@ -495,52 +494,10 @@
   // LOGIN / REGISTER MODE
   // ==========================================
 
-  function setForgotStep(step) {
-    forgotStep = step === "verify" ? "verify" : "request";
-    const verifying = forgotStep === "verify";
-
-    setHidden("resetCodeStep", !verifying);
-    setHidden("haveResetCodeBtn", verifying);
-    setHidden("resendResetCodeBtn", !verifying);
-
-    const codeInput = $("resetCode");
-    const newPassInput = $("resetNewPassword");
-    if (codeInput) codeInput.required = verifying;
-    if (newPassInput) newPassInput.required = verifying;
-
-    setText(
-      "forgotSubmit",
-      verifying ? "Reset password →" : "Send reset code →"
-    );
-  }
-
   function setAuthMode(mode) {
     authMode = mode;
 
-    const forgot = mode === "forgot";
     const registering = mode === "register";
-
-    setHidden("authTabs", forgot);
-    setHidden("authForm", forgot);
-    setHidden("forgotForm", !forgot);
-    setHidden("forgotRow", registering || forgot);
-
-    if (forgot) {
-      setText("authTitle", "Reset your password");
-      setText(
-        "authSubtitle",
-        "Enter your registered email to receive a 6-digit reset code."
-      );
-      setForgotStep("request");
-      const currentEmail = $("authEmail")?.value.trim() || "";
-      if (currentEmail && $("forgotEmail")) {
-        $("forgotEmail").value = currentEmail;
-      }
-      setText("forgotError", "");
-      setText("forgotInfo", "");
-      setTimeout(() => $("forgotEmail")?.focus(), 0);
-      return;
-    }
 
     setText(
       "authTitle",
@@ -590,77 +547,6 @@
     btn.textContent = show ? "🙈" : "👁";
     btn.setAttribute("aria-label", show ? "Hide password" : "Show password");
     btn.title = show ? "Hide password" : "Show password";
-  }
-
-  async function requestPasswordReset() {
-    const email = $("forgotEmail")?.value.trim() || "";
-    const submit = $("forgotSubmit");
-    const resendBtn = $("resendResetCodeBtn");
-
-    setText("forgotError", "");
-    setText("forgotInfo", "");
-    if (submit) submit.disabled = true;
-    if (resendBtn) resendBtn.disabled = true;
-
-    try {
-      const response = await fetch("/api/auth/forgot-password", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email })
-      });
-
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok) {
-        throw new Error(data.error || "Could not send reset code.");
-      }
-
-      setForgotStep("verify");
-      setText(
-        "forgotInfo",
-        data.message || "Check your email inbox (or Spam folder) for the 6-digit code."
-      );
-      setTimeout(() => $("resetCode")?.focus(), 0);
-    } catch (error) {
-      setText("forgotError", error.message);
-    } finally {
-      if (submit) submit.disabled = false;
-      if (resendBtn) resendBtn.disabled = false;
-    }
-  }
-
-  async function submitPasswordReset() {
-    const email = $("forgotEmail")?.value.trim() || "";
-    const code = $("resetCode")?.value.trim() || "";
-    const newPassword = $("resetNewPassword")?.value || "";
-    const submit = $("forgotSubmit");
-
-    setText("forgotError", "");
-    setText("forgotInfo", "");
-    if (submit) submit.disabled = true;
-
-    try {
-      const response = await fetch("/api/auth/reset-password", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, code, newPassword })
-      });
-
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok) {
-        throw new Error(data.error || "Could not reset password.");
-      }
-
-      $("forgotForm")?.reset();
-      setAuthMode("login");
-      if ($("authEmail")) $("authEmail").value = email;
-      if ($("authPassword")) $("authPassword").value = "";
-      showToast("Password updated! Log in with your new password.");
-      setTimeout(() => $("authPassword")?.focus(), 0);
-    } catch (error) {
-      setText("forgotError", error.message);
-    } finally {
-      if (submit) submit.disabled = false;
-    }
   }
 
   function showAuth() {
@@ -1024,8 +910,96 @@
   }
 
   // ==========================================
-  // SEND CHAT MESSAGE
+  // SEND CHAT MESSAGE (WITH LIVE STREAMING)
   // ==========================================
+
+  async function streamChatRequest(payload, onChunk) {
+    const response = await fetch("/api/chat/stream", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        ...(token ? { Authorization: `Bearer ${token}` } : {})
+      },
+      body: JSON.stringify(payload)
+    });
+
+    if (!response.ok) {
+      const errData = await response.json().catch(() => ({}));
+      if (response.status === 401) {
+        logout(false);
+      }
+      throw new Error(errData.error || `Request failed (${response.status})`);
+    }
+
+    const contentType = response.headers.get("content-type") || "";
+    if (!contentType.includes("text/event-stream") || !response.body) {
+      return response.json();
+    }
+
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = "";
+    let fullText = "";
+    let donePayload = null;
+
+    const processEventBlock = block => {
+      let eventName = "message";
+      const dataLines = [];
+
+      for (const line of block.split(/\r?\n/)) {
+        if (line.startsWith("event:")) {
+          eventName = line.slice(6).trim();
+        } else if (line.startsWith("data:")) {
+          dataLines.push(line.slice(5).trim());
+        }
+      }
+
+      if (!dataLines.length) return;
+      let parsed = {};
+      try {
+        parsed = JSON.parse(dataLines.join("\n"));
+      } catch {
+        return;
+      }
+
+      if (eventName === "chunk" && parsed.text) {
+        fullText += parsed.text;
+        onChunk(fullText);
+      } else if (eventName === "done") {
+        donePayload = parsed;
+      } else if (eventName === "error") {
+        throw new Error(parsed.error || "Dhruvs_AI could not get a response right now.");
+      }
+    };
+
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+
+      let sepIndex;
+      while ((sepIndex = buffer.search(/\r?\n\r?\n/)) !== -1) {
+        const block = buffer.slice(0, sepIndex);
+        const match = buffer.slice(sepIndex).match(/^\r?\n\r?\n/);
+        buffer = buffer.slice(sepIndex + (match ? match[0].length : 2));
+        if (block.trim()) {
+          processEventBlock(block);
+        }
+      }
+    }
+
+    if (buffer.trim()) {
+      processEventBlock(buffer);
+    }
+
+    if (donePayload) {
+      return donePayload;
+    }
+    if (fullText.trim()) {
+      return { reply: fullText.trim() };
+    }
+    throw new Error("The AI did not return a response.");
+  }
 
   async function sendMessage(text = input?.value) {
     const value = String(text || "").trim();
@@ -1089,6 +1063,9 @@
 
     scrollDown();
 
+    let streamRow = null;
+    let streamBubble = null;
+
     try {
       const payload = {
         message: value,
@@ -1104,25 +1081,41 @@
         };
       }
 
-      const data = await api("/api/chat", {
-        method: "POST",
-        body: JSON.stringify(payload)
+      const data = await streamChatRequest(payload, partialText => {
+        if (!streamRow) {
+          typing.remove();
+          streamRow = addMessage("", "assistant");
+          streamBubble = streamRow?.querySelector(".message-content") || null;
+        }
+        if (streamBubble) {
+          streamBubble.textContent = "";
+          appendFormattedText(streamBubble, partialText);
+          scrollDown();
+        }
       });
 
       activeChatId = data.chatId || activeChatId;
-
       typing.remove();
 
-      addMessage(data.reply, "assistant");
+      const finalReply = data.reply || "";
+      if (!streamRow) {
+        addMessage(finalReply, "assistant");
+      } else if (streamBubble) {
+        streamBubble.textContent = "";
+        appendFormattedText(streamBubble, finalReply);
+      }
 
       activeMessages.push({
         role: "assistant",
-        text: data.reply
+        text: finalReply
       });
 
-      await loadHistory();
+      loadHistory();
     } catch (error) {
       typing.remove();
+      if (streamRow && !streamBubble?.textContent?.trim()) {
+        streamRow.remove();
+      }
       addMessage(`Sorry, ${error.message}`, "assistant");
       showToast(error.message);
     } finally {
@@ -1372,44 +1365,8 @@
     setAuthMode("register");
   });
 
-  on("forgotPasswordBtn", "click", () => {
-    setAuthMode("forgot");
-  });
-
-  on("backToLoginBtn", "click", () => {
-    const email = $("forgotEmail")?.value.trim() || "";
-    setAuthMode("login");
-    if (email && $("authEmail")) {
-      $("authEmail").value = email;
-    }
-  });
-
-  on("haveResetCodeBtn", "click", () => {
-    setText("forgotError", "");
-    setText("forgotInfo", "Enter the 6-digit code from your email and choose a new password.");
-    setForgotStep("verify");
-    setTimeout(() => $("resetCode")?.focus(), 0);
-  });
-
-  on("resendResetCodeBtn", "click", () => {
-    requestPasswordReset();
-  });
-
-  on("forgotForm", "submit", event => {
-    event.preventDefault();
-    if (forgotStep === "verify") {
-      submitPasswordReset();
-    } else {
-      requestPasswordReset();
-    }
-  });
-
   on("toggleAuthPassword", "click", () => {
     togglePasswordVisibility("authPassword", "toggleAuthPassword");
-  });
-
-  on("toggleResetPassword", "click", () => {
-    togglePasswordVisibility("resetNewPassword", "toggleResetPassword");
   });
 
   // CHAT FORM SUBMIT

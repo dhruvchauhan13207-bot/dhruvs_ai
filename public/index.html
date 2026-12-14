@@ -573,87 +573,11 @@
           </div>
         </div>
 
-        <div class="auth-meta-row" id="forgotRow">
-          <button type="button" class="auth-link" id="forgotPasswordBtn">
-            Forgot password?
-          </button>
-        </div>
-
         <p class="auth-error" id="authError" role="alert"></p>
 
         <button class="auth-submit" id="authSubmit" type="submit">
           Log in to Dhruvs_AI <span>→</span>
         </button>
-
-      </form>
-
-      <form id="forgotForm" class="auth-form" hidden>
-
-        <label>
-          Registered email address
-          <input
-            id="forgotEmail"
-            type="email"
-            autocomplete="email"
-            required
-            placeholder="you@example.com"
-          >
-        </label>
-
-        <div id="resetCodeStep" class="reset-code-step" hidden>
-          <label>
-            6-digit reset code
-            <input
-              id="resetCode"
-              type="text"
-              inputmode="numeric"
-              maxlength="6"
-              autocomplete="one-time-code"
-              placeholder="Enter 6-digit code from email"
-            >
-          </label>
-
-          <div class="auth-field">
-            <label for="resetNewPassword">New password</label>
-            <div class="password-wrap">
-              <input
-                id="resetNewPassword"
-                type="password"
-                autocomplete="new-password"
-                minlength="8"
-                placeholder="At least 8 characters"
-              >
-              <button
-                type="button"
-                class="password-toggle"
-                id="toggleResetPassword"
-                aria-label="Show password"
-                title="Show password"
-              >
-                👁
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <p class="auth-info" id="forgotInfo" role="status"></p>
-        <p class="auth-error" id="forgotError" role="alert"></p>
-
-        <button class="auth-submit" id="forgotSubmit" type="submit">
-          Send reset code →
-        </button>
-
-        <div class="auth-secondary-actions">
-          <button type="button" class="auth-link" id="haveResetCodeBtn">
-            Already have a code?
-          </button>
-          <button type="button" class="auth-link" id="resendResetCodeBtn" hidden>
-            Resend code
-          </button>
-          <button type="button" class="auth-link" id="backToLoginBtn">
-            ← Back to Log in
-          </button>
-        </div>
 
       </form>
 

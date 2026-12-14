@@ -1267,42 +1267,6 @@ body.sidebar-collapsed .open-sidebar-btn {
   background: rgba(255,255,255,.08);
 }
 
-.auth-meta-row {
-  display: flex;
-  justify-content: flex-end;
-  margin-top: -4px;
-}
-
-.auth-secondary-actions {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 4px;
-}
-
-.auth-link {
-  border: 0;
-  background: transparent;
-  color: #b49cff;
-  font-size: 12px;
-  font-weight: 600;
-  padding: 2px 0;
-  transition: .15s;
-}
-
-.auth-link:hover {
-  color: #ddd2ff;
-  text-decoration: underline;
-}
-
-.reset-code-step {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
 .auth-submit {
   min-height: 50px;
   margin-top: 8px;
