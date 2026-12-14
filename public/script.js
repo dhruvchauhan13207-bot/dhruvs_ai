@@ -43,6 +43,7 @@
   let activeMessages = [];
 
   let authMode = "login";
+  let forgotStep = "request";
   let sending = false;
   let generatingImage = false;
   let currentMode = "default";
@@ -494,10 +495,52 @@
   // LOGIN / REGISTER MODE
   // ==========================================
 
+  function setForgotStep(step) {
+    forgotStep = step === "verify" ? "verify" : "request";
+    const verifying = forgotStep === "verify";
+
+    setHidden("resetCodeStep", !verifying);
+    setHidden("haveResetCodeBtn", verifying);
+    setHidden("resendResetCodeBtn", !verifying);
+
+    const codeInput = $("resetCode");
+    const newPassInput = $("resetNewPassword");
+    if (codeInput) codeInput.required = verifying;
+    if (newPassInput) newPassInput.required = verifying;
+
+    setText(
+      "forgotSubmit",
+      verifying ? "Reset password →" : "Send reset code →"
+    );
+  }
+
   function setAuthMode(mode) {
     authMode = mode;
 
+    const forgot = mode === "forgot";
     const registering = mode === "register";
+
+    setHidden("authTabs", forgot);
+    setHidden("authForm", forgot);
+    setHidden("forgotForm", !forgot);
+    setHidden("forgotRow", registering || forgot);
+
+    if (forgot) {
+      setText("authTitle", "Reset your password");
+      setText(
+        "authSubtitle",
+        "Enter your registered email to receive a 6-digit reset code."
+      );
+      setForgotStep("request");
+      const currentEmail = $("authEmail")?.value.trim() || "";
+      if (currentEmail && $("forgotEmail")) {
+        $("forgotEmail").value = currentEmail;
+      }
+      setText("forgotError", "");
+      setText("forgotInfo", "");
+      setTimeout(() => $("forgotEmail")?.focus(), 0);
+      return;
+    }
 
     setText(
       "authTitle",
@@ -535,6 +578,88 @@
 
     if (authError) {
       authError.textContent = "";
+    }
+  }
+
+  function togglePasswordVisibility(inputId, buttonId) {
+    const field = $(inputId);
+    const btn = $(buttonId);
+    if (!field || !btn) return;
+    const show = field.type === "password";
+    field.type = show ? "text" : "password";
+    btn.textContent = show ? "🙈" : "👁";
+    btn.setAttribute("aria-label", show ? "Hide password" : "Show password");
+    btn.title = show ? "Hide password" : "Show password";
+  }
+
+  async function requestPasswordReset() {
+    const email = $("forgotEmail")?.value.trim() || "";
+    const submit = $("forgotSubmit");
+    const resendBtn = $("resendResetCodeBtn");
+
+    setText("forgotError", "");
+    setText("forgotInfo", "");
+    if (submit) submit.disabled = true;
+    if (resendBtn) resendBtn.disabled = true;
+
+    try {
+      const response = await fetch("/api/auth/forgot-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email })
+      });
+
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(data.error || "Could not send reset code.");
+      }
+
+      setForgotStep("verify");
+      setText(
+        "forgotInfo",
+        data.message || "Check your email inbox (or Spam folder) for the 6-digit code."
+      );
+      setTimeout(() => $("resetCode")?.focus(), 0);
+    } catch (error) {
+      setText("forgotError", error.message);
+    } finally {
+      if (submit) submit.disabled = false;
+      if (resendBtn) resendBtn.disabled = false;
+    }
+  }
+
+  async function submitPasswordReset() {
+    const email = $("forgotEmail")?.value.trim() || "";
+    const code = $("resetCode")?.value.trim() || "";
+    const newPassword = $("resetNewPassword")?.value || "";
+    const submit = $("forgotSubmit");
+
+    setText("forgotError", "");
+    setText("forgotInfo", "");
+    if (submit) submit.disabled = true;
+
+    try {
+      const response = await fetch("/api/auth/reset-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, code, newPassword })
+      });
+
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(data.error || "Could not reset password.");
+      }
+
+      $("forgotForm")?.reset();
+      setAuthMode("login");
+      if ($("authEmail")) $("authEmail").value = email;
+      if ($("authPassword")) $("authPassword").value = "";
+      showToast("Password updated! Log in with your new password.");
+      setTimeout(() => $("authPassword")?.focus(), 0);
+    } catch (error) {
+      setText("forgotError", error.message);
+    } finally {
+      if (submit) submit.disabled = false;
     }
   }
 
@@ -1245,6 +1370,46 @@
 
   on("registerTab", "click", () => {
     setAuthMode("register");
+  });
+
+  on("forgotPasswordBtn", "click", () => {
+    setAuthMode("forgot");
+  });
+
+  on("backToLoginBtn", "click", () => {
+    const email = $("forgotEmail")?.value.trim() || "";
+    setAuthMode("login");
+    if (email && $("authEmail")) {
+      $("authEmail").value = email;
+    }
+  });
+
+  on("haveResetCodeBtn", "click", () => {
+    setText("forgotError", "");
+    setText("forgotInfo", "Enter the 6-digit code from your email and choose a new password.");
+    setForgotStep("verify");
+    setTimeout(() => $("resetCode")?.focus(), 0);
+  });
+
+  on("resendResetCodeBtn", "click", () => {
+    requestPasswordReset();
+  });
+
+  on("forgotForm", "submit", event => {
+    event.preventDefault();
+    if (forgotStep === "verify") {
+      submitPasswordReset();
+    } else {
+      requestPasswordReset();
+    }
+  });
+
+  on("toggleAuthPassword", "click", () => {
+    togglePasswordVisibility("authPassword", "toggleAuthPassword");
+  });
+
+  on("toggleResetPassword", "click", () => {
+    togglePasswordVisibility("resetNewPassword", "toggleResetPassword");
   });
 
   // CHAT FORM SUBMIT

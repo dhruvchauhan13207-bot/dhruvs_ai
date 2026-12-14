@@ -1200,19 +1200,20 @@ body.sidebar-collapsed .open-sidebar-btn {
   background: var(--gradient);
 }
 
-#authForm {
+#authForm,
+.auth-form {
   display: flex;
   flex-direction: column;
   gap: 14px;
 }
 
-#authForm label {
+.auth-form label {
   color: #d9daeb;
   font-size: 12px;
   font-weight: 600;
 }
 
-#authForm input {
+.auth-form input {
   width: 100%;
   min-height: 48px;
   margin-top: 8px;
@@ -1225,16 +1226,84 @@ body.sidebar-collapsed .open-sidebar-btn {
   font-size: 13px;
 }
 
-#authForm input:focus {
+.auth-form input:focus {
   border-color: var(--purple);
   box-shadow: 0 0 0 3px rgba(139,92,246,.12);
 }
 
-#authForm input::placeholder {
+.auth-form input::placeholder {
   color: #777d98;
 }
 
-#authSubmit {
+.password-wrap {
+  position: relative;
+  margin-top: 8px;
+}
+
+.password-wrap input {
+  margin-top: 0;
+  padding-right: 44px;
+}
+
+.password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  transform: translateY(-50%);
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #9ca3bb;
+  font-size: 15px;
+  transition: .15s;
+}
+
+.password-toggle:hover {
+  color: white;
+  background: rgba(255,255,255,.08);
+}
+
+.auth-meta-row {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: -4px;
+}
+
+.auth-secondary-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.auth-link {
+  border: 0;
+  background: transparent;
+  color: #b49cff;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 2px 0;
+  transition: .15s;
+}
+
+.auth-link:hover {
+  color: #ddd2ff;
+  text-decoration: underline;
+}
+
+.reset-code-step {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.auth-submit {
   min-height: 50px;
   margin-top: 8px;
   border: 0;
@@ -1247,12 +1316,24 @@ body.sidebar-collapsed .open-sidebar-btn {
   transition: .2s;
 }
 
-#authSubmit:hover {
+.auth-submit:hover {
   transform: translateY(-2px);
 }
 
-#authError {
+.auth-submit:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.auth-error {
   color: #ff8585;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.auth-info {
+  color: #6ee7b7;
   font-size: 12px;
   line-height: 1.6;
 }
